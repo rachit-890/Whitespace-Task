@@ -139,10 +139,11 @@ Every flag is a function with the same signature, registered by a decorator. The
 
 ```text
 @flag(code="NO_SESSION_28D", level="coachee", visible_to={"coach","partner"})
-def no_session_28d(ctx: Ctx, coachee_id) -> FlagResult | None
+def no_session_28d(ctx: RuleContext, coachee_id) -> FlagHit | None
 
-FlagResult: code, level, subject_id, severity, reason (plain text), facts (dict of the numbers behind it)
-Ctx: AS_OF, repository handle (read-only), helper rules from 5.1
+FlagHit: reason (plain text), facts (dict of the numbers behind it)
+FlagResult (built by the registry): code, level, subject_id, severity, reason, facts, visible_to
+RuleContext: store (read-only), as_of
 ```
 
 | Function | Level | Rule |

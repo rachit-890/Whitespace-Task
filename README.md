@@ -1,6 +1,6 @@
 # 1:1 Coaching Pathway Tracker (Tool A)
 
-Status: **spec and scaffold only. No application code exists yet.** Everything marked TODO depends on code that is not written. Statements in "Specified" form describe what the build must do, not what it does today.
+Status: **data loading, validation and the rule functions (GAS, trend, flags) are built and tested. There is no API, no web page and no AI module yet.** Everything marked TODO depends on code that is not written. Statements in "Specified" form describe what the build must do, not what it does today.
 
 ## 1. What it is
 
@@ -18,7 +18,9 @@ python3 -m venv .venv
 
 Then open http://127.0.0.1:8000
 
-TODO: not verified. `app/main.py` does not exist yet. Verify in a fresh clone after the build, and add the Windows equivalents if needed.
+TODO: not verified. `app/main.py` does not exist yet, so the third command fails today. The first two commands work. Verify in a fresh clone after the build, and add the Windows equivalents if needed.
+
+Configuration is read from environment variables only (`AS_OF`, `DATA_DIR`, `AI_ENABLED`, `AI_API_KEY`, ...). There is no `.env` file reader: export the variables in your shell. `.env.example` lists the names.
 
 ## 3. Run tests
 
@@ -26,7 +28,7 @@ TODO: not verified. `app/main.py` does not exist yet. Verify in a fresh clone af
 .venv/bin/pytest -q
 ```
 
-TODO: no tests exist yet (`tests/conftest.py` is a stub).
+Covers configuration, data checks (A1 to A16), the "None" regression tests, and the GAS, trend and flag rules. TODO: permission, API, AI and page tests do not exist yet.
 
 ## 4. Roles and what each can see
 

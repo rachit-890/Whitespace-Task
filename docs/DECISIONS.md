@@ -23,14 +23,15 @@ As-of date for every calculation: 2026-12-10. Tool A only. Spec references (D, Q
 | 17 | Python 3.11 or later is supported. Package version ranges are loose on purpose | The machine that runs this is unknown; tight pins cause install failures |
 | 18 | Trend of a goal = latest valid rating minus the previous valid rating; "n/a" with fewer than 2 valid ratings. The baseline is not used | Rule given by the owner (D11) |
 | 19 | Share at or above 0 compares the integer sum of latest ratings, not a rounded mean | Avoids rounding errors at the boundary (R6.2) |
+| 20 | Config reads `os.environ` only. There is no `.env` parser. `.env.example` is a template of variable names to export | No extra package, no hidden file reading (owner decision, Phase 3) |
+| 21 | Trend with fewer than 2 valid ratings is "n/a", even when a baseline exists | Owner decision, Phase 3 (D11, Q15 closed) |
+| 22 | A flag rule returns `FlagHit(reason, facts)` or None; the registry adds code, level, subject and visibility | Keeps a new flag to one function with no repeated boilerplate |
 
 ## Open questions (defaults are used until you decide)
 
 | Question | Default in the spec |
 |---|---|
-| Should the baseline count as the "previous rating" in the trend? (Q15) | No. With one valid session rating the trend is "n/a" even if a baseline exists |
 | Who sees the Data Checks screen? (Q10) | Partner sees all. A coach sees issues for own coachees plus issues not tied to an existing coachee (A4). The CE21 issue (A2) is partner only |
-| How is `.env.example` used? | TODO: `python-dotenv` is not in `requirements.txt`. Either set the variables in the shell, or `config.py` parses `.env` with a few lines of standard library code. Decide at build start |
 | Do approved AI levels replace the CSV levels? (Q12) | Stored as an in-memory overlay labelled "Coach-approved, AI draft", lost on restart |
 | Consent for AI use has no field in the data (Q14) | AI is coach-initiated only; real consent capture is a next step |
 | `logs/DATA_ISSUES.md` now covers Tool A only | The Tool B and C lists were moved unchanged to `analysis/DATA_ISSUES_toolB_toolC.md`; delete that file if you prefer |

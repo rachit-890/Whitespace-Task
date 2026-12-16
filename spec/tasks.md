@@ -2,6 +2,14 @@
 
 Total budget: **165 minutes of work + 15 minutes buffer = 180 minutes.** Each phase ends in a check you can run. Do not start a phase until the previous check passes. Requirement and test IDs refer to `requirements.md` and `design.md`.
 
+## Progress (Phase 3 = T0 to T2)
+
+| Phase | Status | Notes |
+|---|---|---|
+| T0 | Partly done | Clean venv installs. `config.py` (os.environ only) and `pytest.ini` done. `main.py` and `/api/meta` are deferred to Phase 4 (owner scoped Phase 3 to no API), so the uvicorn and curl check was not run. Smoke test replaced by `tests/test_config.py`. |
+| T1 | Done | `loader.py`, `validation.py`, `store.py`, `context.py`; `python -m app.loader --report` shows 22/4/50/245 → 21/4/49/243 and 14 issues. `GET /api/data-checks` (T1.4) deferred with the API. |
+| T2 | Done | `rules/rating.py`, `rules/flags.py`; golden values match `analysis/oracle_A.py` (21 of 21 comparisons). |
+
 | Phase | Minutes | Cumulative | Ends with |
 |---|---|---|---|
 | T0 Scaffold | 10 | 10 | server starts, `/api/meta` answers |
