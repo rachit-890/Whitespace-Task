@@ -1,0 +1,16 @@
+venv/
+.venv/
+__pycache__/
+.env
+.pytest_cache/
+*.db
+
+# Not part of submission
+briefs/
+data/_zips/
+data/toolB_impact/
+data/toolC_pmo/
+.kiro/
+.~lock.*
+analysis/*
+!analysis/oracle_A.py

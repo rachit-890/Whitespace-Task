@@ -1,0 +1,5 @@
+# Ranges are loose on purpose (Python 3.11 and later). See docs/DECISIONS.md.
+fastapi>=0.110,<1
+uvicorn>=0.27,<1
+pytest>=8,<10
+httpx>=0.27,<1

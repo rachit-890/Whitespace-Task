@@ -1,0 +1,36 @@
+# Decisions
+
+As-of date for every calculation: 2026-12-10. Tool A only. Spec references (D, Q, R numbers) point to `spec/requirements.md`.
+
+| # | Decision | Rationale |
+|---|---|---|
+| 1 | Latest rating = most recent session with a valid rating (-2 to +2, non-blank) dated on or before 2026-12-10 | A rating from the future or an invalid value must not decide where a coachee stands (D1) |
+| 2 | Active coachee = as-of date within the engagement dates (inclusive) | Caseload limits should count only people being coached now (D2) |
+| 3 | Dates parsed as ISO first, then DD/MM/YYYY | S0212 uses 22/09/2026, and 22 cannot be a month, so there is no ambiguity in this data (D3) |
+| 4 | Exact duplicate rows are deduped and logged (CE07) | Counting one person twice would inflate a caseload (D4) |
+| 5 | The literal text "None" in nationalisation_track stays a string | It is a real value ("no track"), and treating it as missing was a Phase 1 bug (D6) |
+| 6 | Escalation flag is normalised: yes or Y becomes Y | One row (S0014) uses "yes"; ignoring it would hide a wellbeing referral |
+| 7 | Sessions before engagement start (S0161) are excluded from latest rating and listed | A session outside the engagement is not trustworthy evidence of progress (Q7) |
+| 8 | Future-dated sessions (S0125) are excluded from latest rating and listed | The as-of date means events after it have not happened yet |
+| 9 | G050/CE99 is excluded from GAS and listed. CE21 stays in GAS, with missing coach C05 flagged on Data Checks | G050 belongs to nobody. CE21 is a real coachee whose only problem is a missing coach record |
+| 10 | Sponsor scope = bank + sponsor role | The data gives a sponsor role, not a person, so this is the narrowest scope the data supports (Q1) |
+| 11 | Partner sees no escalation flag or alert. Only the assigned coach sees the alert and the private note | Wellbeing information stays with the person responsible for it (Q5, Q6) |
+| 12 | AI drafting returns 409 for escalated coachees' goals | Conservative: no generated content for a coachee under a wellbeing referral (Q9) |
+| 13 | "No rating change" = the last 3 valid ratings of a goal are equal; any flagged goal flags the coachee | A literal reading of "no rating change over the last 3 sessions" (Q2) |
+| 14 | Commitments kept = cumulative up to the as-of date. Rows where kept > made (S0092) are excluded from the ratio and listed | A row that cannot be true must not move a percentage (Q3) |
+| 15 | The role switch is a demo device, not authentication. The server checks role and subject on every call | The brief asks for a role switch, not a login; the limit is stated in the README (R9.4) |
+| 16 | Should-haves chosen: AI-drafted GAS levels and the pre-session brief (the brief uses no AI) | The brief says pick one or two; these two show AI used with limits, and data used without AI |
+| 17 | Python 3.11 or later is supported. Package version ranges are loose on purpose | The machine that runs this is unknown; tight pins cause install failures |
+| 18 | Trend of a goal = latest valid rating minus the previous valid rating; "n/a" with fewer than 2 valid ratings. The baseline is not used | Rule given by the owner (D11) |
+| 19 | Share at or above 0 compares the integer sum of latest ratings, not a rounded mean | Avoids rounding errors at the boundary (R6.2) |
+
+## Open questions (defaults are used until you decide)
+
+| Question | Default in the spec |
+|---|---|
+| Should the baseline count as the "previous rating" in the trend? (Q15) | No. With one valid session rating the trend is "n/a" even if a baseline exists |
+| Who sees the Data Checks screen? (Q10) | Partner sees all. A coach sees issues for own coachees plus issues not tied to an existing coachee (A4). The CE21 issue (A2) is partner only |
+| How is `.env.example` used? | TODO: `python-dotenv` is not in `requirements.txt`. Either set the variables in the shell, or `config.py` parses `.env` with a few lines of standard library code. Decide at build start |
+| Do approved AI levels replace the CSV levels? (Q12) | Stored as an in-memory overlay labelled "Coach-approved, AI draft", lost on restart |
+| Consent for AI use has no field in the data (Q14) | AI is coach-initiated only; real consent capture is a next step |
+| `logs/DATA_ISSUES.md` now covers Tool A only | The Tool B and C lists were moved unchanged to `analysis/DATA_ISSUES_toolB_toolC.md`; delete that file if you prefer |
