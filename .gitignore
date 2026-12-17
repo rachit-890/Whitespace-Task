@@ -4,6 +4,9 @@ __pycache__/
 .env
 .pytest_cache/
 *.db
+.impeccable/review/
+.impeccable/questions/
+.impeccable/build/
 
 # Not part of submission
 briefs/

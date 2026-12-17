@@ -1,6 +1,6 @@
 # 1:1 Coaching Pathway Tracker (Tool A)
 
-Status: **data loading, validation, the rule functions (GAS, trend, flags) and the JSON API with server-side role enforcement are built and tested. There is no web page and no AI module yet.** Everything marked TODO depends on code that is not written. Statements in "Specified" form describe what the build must do, not what it does today.
+Status: **data loading, validation, the rule functions (GAS, trend, flags), the JSON API with server-side role enforcement, and the web page that uses it are built and tested. There is no AI module yet.** Everything marked TODO depends on code that is not written. Statements in "Specified" form describe what the build must do, not what it does today.
 
 ## 1. What it is
 
@@ -18,7 +18,7 @@ python3 -m venv .venv
 
 Then open http://127.0.0.1:8000
 
-The server starts and serves JSON only: try `curl http://127.0.0.1:8000/api/meta`. There is no web page yet (that is the frontend task); interactive API docs are at `/docs`. TODO: verify in a fresh clone after the full build, and add Windows equivalents if needed.
+Then open **http://localhost:8000**: the app is served at `/` (plain HTML, CSS and JavaScript, no internet needed). The JSON API is under `/api` (for example `curl http://127.0.0.1:8000/api/meta`). The page opens as the White Spaces partner; use **View as** in the left panel to switch role, and the second select (filled from `/api/subjects`) to choose who. The interactive `/docs` page is switched off because it loads its files from a CDN. TODO: verify in a fresh clone after the full build, and add Windows equivalents if needed.
 
 Configuration is read from environment variables only (`AS_OF`, `DATA_DIR`, `AI_ENABLED`, `AI_API_KEY`, ...). There is no `.env` file reader: export the variables in your shell. `.env.example` lists the names.
 
@@ -28,11 +28,11 @@ Configuration is read from environment variables only (`AS_OF`, `DATA_DIR`, `AI_
 .venv/bin/pytest -q
 ```
 
-Covers configuration, data checks (A1 to A16), the "None" regression tests, the GAS, trend and flag rules, and the API: permission matrix, privacy (including SQL-level proof for the sponsor), a canary test for private notes, and Data Checks visibility. TODO: AI and page tests do not exist yet.
+Covers configuration, data checks (A1 to A16), the "None" regression tests, the GAS, trend and flag rules, and the API: permission matrix, privacy (including SQL-level proof for the sponsor), a canary test for private notes, and Data Checks visibility. The page is tested too: served files and security headers, no external resources, no unsafe DOM calls, contrast, logical CSS, JavaScript unit tests (`node`), and a real-browser click-through for every role (`tools/ui_check.mjs`, needs Node and Chrome; skipped when missing). TODO: AI tests do not exist yet.
 
 ## 4. Roles and what each can see
 
-Implemented and tested at the API (no page yet). Enforced on the server on every call (role and subject), not only in the page. Send `X-Role` and `X-Subject` headers. A missing or unrecognised role is 401; an unknown subject, a resource the role may not use, or a coachee outside the role's scope is 403 with an empty body (`{"detail":"forbidden"}`).
+Implemented and tested at the API and in the page. Enforced on the server on every call (role and subject), not only in the page. Send `X-Role` and `X-Subject` headers. A missing or unrecognised role is 401; an unknown subject, a resource the role may not use, or a coachee outside the role's scope is 403 with an empty body (`{"detail":"forbidden"}`).
 
 | | Coachee | Coach | Sponsor | Partner |
 |---|---|---|---|---|

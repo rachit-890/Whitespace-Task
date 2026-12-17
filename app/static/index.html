@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Coaching Pathway Tracker</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/app.css">
+  <script type="module" src="/static/js/main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="app">
+    <aside class="rail" aria-label="Application">
+      <div class="brand">
+        <p class="brand-name">Coaching Pathway Tracker</p>
+        <p class="brand-org">White Spaces</p>
+      </div>
+
+      <form class="identity" id="identity" aria-labelledby="identity-title" autocomplete="off">
+        <h2 id="identity-title" class="rail-title">View as</h2>
+        <div class="field">
+          <label for="role">Role</label>
+          <select id="role" name="role">
+            <option value="coachee">Coachee</option>
+            <option value="coach">Coach</option>
+            <option value="sponsor">Sponsor</option>
+            <option value="partner">White Spaces partner</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="subject" id="subject-label">Who</label>
+          <select id="subject" name="subject"></select>
+        </div>
+        <p class="rail-note">Demo role switch. It is not a login: the server still checks the role and who on every request.</p>
+      </form>
+
+      <nav class="nav" id="nav" aria-label="Sections"></nav>
+
+      <dl class="rail-meta">
+        <div><dt>As of</dt><dd id="asof">…</dd></div>
+        <div><dt>AI</dt><dd id="ai">…</dd></div>
+      </dl>
+    </aside>
+
+    <main id="main" class="main" tabindex="-1">
+      <p class="loading" role="status">Loading…</p>
+      <noscript><p>This tool needs JavaScript to draw the pages. The data is served by the JSON API under /api.</p></noscript>
+    </main>
+  </div>
+  <div id="live" class="sr-only" role="status" aria-live="polite"></div>
+</body>
+</html>

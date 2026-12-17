@@ -206,6 +206,8 @@ _call_model(prompt: str) -> str                                  # the only func
 
 Single page, no build step. Top bar: role select, subject select, as-of date, AI status, "Data Checks" link. Views:
 
+Built as `app/static/index.html`, `app.css` and `js/{main,api,dom,format,icons,goal,pages}.js`; served at `/` with a strict CSP. Hash routes: `#/`, `#/coachee/<id>`, `#/data-checks`. The look is recorded in `DESIGN.md`.
+
 - **Coachee**: my pathway, my GAS with formula, my commitments.
 - **Coach**: caseload table (flags as badges with reasons, GAS, days since last session), coach caseload warning, escalation alert banner "Refer under the wellbeing protocol" on affected rows, coachee page (pathway, private note, brief, AI draft panel).
 - **Sponsor**: scope list and pathway; no notes, flags or commitments.

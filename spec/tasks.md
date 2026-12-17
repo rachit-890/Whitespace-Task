@@ -9,6 +9,7 @@ Total budget: **165 minutes of work + 15 minutes buffer = 180 minutes.** Each ph
 | T0 | Done | Clean venv installs. `config.py` (os.environ only), `pytest.ini`, `main.py` and `GET /api/meta` done. The static mount is deferred to T4 (there is no `static/` yet). |
 | T1 | Done | `loader.py`, `validation.py`, `store.py`, `context.py`; `GET /api/data-checks` done in T3. `python -m app.loader --report` shows 22/4/50/245 to 21/4/49/243 and 14 issues. |
 | T2 | Done | `rules/rating.py`, `rules/flags.py`; golden values match `analysis/oracle_A.py` (21 of 21 comparisons). |
+| T4 | Done | `GET /` serves the page; `app/static/` holds `index.html`, `app.css` and `js/*.js` (no build step, no CDN). Role switch fed by `/api/subjects`. Coachee, coach, sponsor and partner views, caseload with sortable table and wellbeing alert, goal cards (depth bands and rating history), Data Checks with a handling filter, formula box on every score page. Tests: `test_ui_static.py`, `tests/js`, `test_ui_browser.py` plus `tools/ui_check.mjs` (48 browser checks). `/brief` and the AI panel belong to T5. |
 | T3 | Done | `access.py`, `views.py`, `api.py`; routes: meta, subjects, pathway, caseload, notes, sponsor and partner overview, data-checks. Permission, privacy, canary and Data Checks tests. `/brief` and the AI routes belong to T5. |
 
 | Phase | Minutes | Cumulative | Ends with |

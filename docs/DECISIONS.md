@@ -32,6 +32,12 @@ As-of date for every calculation: 2026-12-10. Tool A only. Spec references (D, Q
 | 26 | The data layer has narrow reads (`rating_rows`, `commitment_rows`, `session_dates`, `escalation_rows`). A role's flags that it may not see are not evaluated | "Not selected, not merely filtered": a sponsor request never reads commitments, escalation or notes; the partner request never reads escalation |
 | 27 | Exceptions are caught in the middleware, logged by type only, and answered with a generic 500. The SQLite connection is shared across threads behind a lock | A message could contain data, and a re-raised exception makes the server log a traceback. FastAPI runs sync routes in a thread pool |
 | 28 | Pydantic response models use `extra="forbid"` and exist per role | A field that is not declared cannot be emitted by mistake |
+| 29 | `GET /` serves the app; `/static` serves its files; `/docs` and `/redoc` are off | The UI must open from `uvicorn app.main:app`. The docs pages load assets from a CDN, which breaks "works offline" |
+| 30 | The page opens as the White Spaces partner | The partner is the least-privileged role that still shows everything useful; it never shows escalation |
+| 31 | A strict Content-Security-Policy on `/` and `/static` (`default-src 'none'`, own scripts, styles, connections only); no inline styles or scripts | Text from the data could never run as code, and nothing can load from outside |
+| 32 | The UI reads data only as text nodes (`createTextNode`), never `innerHTML`; a test bans the unsafe calls | Goal statements and notes come from data files |
+| 33 | Visual direction: a Gulf hydrographic chart (depth bands for the five levels). Chosen by the design skill's roll (degraded, no challengers), not by a decision page, because this CLI session cannot hold one | Recorded in `PRODUCT.md`, `.impeccable/surfaces/` and `DESIGN.md`. Say if you want a different world |
+| 34 | The browser test drives real Chrome over the DevTools protocol with Node's built-in WebSocket (`tools/ui_check.mjs`) and is skipped when Node or Chrome is absent | No extra packages, and the page is actually clicked through for each role |
 
 ## Open questions (defaults are used until you decide)
 

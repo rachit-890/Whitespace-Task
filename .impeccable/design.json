@@ -1,0 +1,200 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-17T14:12:20+00:00",
+  "title": "Design System: Coaching Pathway Tracker",
+  "extensions": {
+    "colorMeta": {
+      "depth-deep": {
+        "role": "primary",
+        "displayName": "Deep Chart Blue",
+        "canonical": "#1f5a83",
+        "tonalRamp": [
+          "#ddebf3",
+          "#bad5e5",
+          "#8db9d2",
+          "#5f98bb",
+          "#386f96",
+          "#2c6389",
+          "#1f5a83",
+          "#174868"
+        ]
+      },
+      "alert-magenta": {
+        "role": "tertiary",
+        "displayName": "Alert Magenta",
+        "canonical": "#a3194f",
+        "tonalRamp": [
+          "#fbe4ee",
+          "#f1b9d0",
+          "#e08aae",
+          "#c85a87",
+          "#b53469",
+          "#a3194f",
+          "#7f123d",
+          "#590c2a"
+        ]
+      },
+      "flag-ochre-bg": {
+        "role": "tertiary",
+        "displayName": "Hazard Ochre",
+        "canonical": "#d3a03a",
+        "tonalRamp": [
+          "#fbeed0",
+          "#f3dba0",
+          "#e8c673",
+          "#d3a03a",
+          "#a87c22",
+          "#7f5c14",
+          "#5a3700",
+          "#3a2400"
+        ]
+      },
+      "chart-ground": {
+        "role": "neutral",
+        "displayName": "Chart Ground",
+        "canonical": "#edf2f5",
+        "tonalRamp": [
+          "#ffffff",
+          "#edf2f5",
+          "#e3ebf0",
+          "#c9d5dc",
+          "#8da0ad",
+          "#4a5b69",
+          "#3f5160",
+          "#13222e"
+        ]
+      },
+      "rail-navy": {
+        "role": "neutral",
+        "displayName": "Rail Navy",
+        "canonical": "#0d2740",
+        "tonalRamp": [
+          "#e9f1f6",
+          "#a8bfd0",
+          "#5f7f98",
+          "#27465f",
+          "#183552",
+          "#0d2740",
+          "#091c2e",
+          "#051019"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Page title",
+        "purpose": "One per page."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Tabular figures; paragraphs capped at 70ch."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "course-draw",
+        "value": "800ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "The rating-history track is drawn in once; disabled under prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "stack-rail",
+        "value": "56rem"
+      },
+      {
+        "name": "phone",
+        "value": "30rem"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Flag badge",
+      "kind": "chip",
+      "refersTo": "flag-badge",
+      "description": "Ochre badge for a flag that needs a look; the reason follows in muted text.",
+      "html": "<span class=\"ds-badge\">No session in 28 days</span>",
+      "css": ".ds-badge{display:inline-flex;align-items:center;background:#fbeed0;color:#5a3700;border:1px solid #d3a03a;border-radius:4px;padding:2px 8px;font:600 13px system-ui,sans-serif}"
+    },
+    {
+      "name": "Wellbeing alert",
+      "kind": "custom",
+      "refersTo": "alert-banner",
+      "description": "Magenta banner, assigned coach only.",
+      "html": "<div class=\"ds-alert\"><strong>Wellbeing alert</strong><p>Coachee 17 \u2014 <b>Refer under the wellbeing protocol</b></p></div>",
+      "css": ".ds-alert{background:#a3194f;color:#fff;border-radius:6px;padding:16px 20px;font:15px/1.5 system-ui,sans-serif}.ds-alert p{margin:4px 0 0}"
+    },
+    {
+      "name": "Navigation link",
+      "kind": "nav",
+      "refersTo": "nav-link",
+      "description": "Rail link; the current page is deep blue.",
+      "html": "<nav class=\"ds-nav\"><a aria-current=\"page\" href=\"#\">Caseload</a><a href=\"#\">Data Checks</a></nav>",
+      "css": ".ds-nav{display:grid;gap:2px;background:#0d2740;padding:12px;width:240px}.ds-nav a{color:#e9f1f6;text-decoration:none;padding:8px 12px;border-radius:6px;min-height:40px;display:flex;align-items:center;font:15px system-ui,sans-serif}.ds-nav a:hover{background:#27465f}.ds-nav a[aria-current=page]{background:#1f5a83;color:#fff;font-weight:600}.ds-nav a:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}"
+    },
+    {
+      "name": "Depth-band level",
+      "kind": "custom",
+      "refersTo": "level-band-deep",
+      "description": "One written level as a band with its numeral and a Latest chip.",
+      "html": "<ol class=\"ds-levels\"><li class=\"ds-l b2\"><span class=\"n\">+2</span><span>Best plausible</span><span class=\"chip\">Latest</span></li><li class=\"ds-l b0\"><span class=\"n\">0</span><span>Expected</span></li><li class=\"ds-l b-2\"><span class=\"n\">\u22122</span><span>Worse than today</span></li></ol>",
+      "css": ".ds-levels{list-style:none;margin:0;padding:0;border-radius:6px;overflow:hidden;font:15px system-ui,sans-serif;font-variant-numeric:tabular-nums}.ds-l{display:grid;grid-template-columns:40px 1fr auto;gap:8px;align-items:center;padding:8px 12px;min-height:48px}.ds-l .n{font-weight:700;font-size:18px}.ds-l.b2{background:#1f5a83;color:#fff}.ds-l.b0{background:#8db9d2;color:#0f1d28}.ds-l.b-2{background:#ddebf3;color:#0f1d28}.chip{background:#13222e;color:#fff;font:700 12px system-ui;padding:2px 8px;border-radius:4px}"
+    },
+    {
+      "name": "Data table",
+      "kind": "custom",
+      "refersTo": "data-table-header",
+      "description": "Compact table with sortable headers.",
+      "html": "<table class=\"ds-table\"><thead><tr><th>Coachee</th><th class=\"num\">GAS</th></tr></thead><tbody><tr><td>Coachee 16</td><td class=\"num\">1.00</td></tr><tr><td>Coachee 17</td><td class=\"num\">1.50</td></tr></tbody></table>",
+      "css": ".ds-table{border-collapse:collapse;width:100%;background:#fff;font:15px system-ui,sans-serif;font-variant-numeric:tabular-nums}.ds-table th,.ds-table td{padding:8px 12px;text-align:start;border-bottom:1px solid #c9d5dc}.ds-table thead th{background:#e3ebf0;font-weight:650}.ds-table .num{text-align:end}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Plotted Course",
+    "overview": "A coaching pathway is a course plotted across a chart. The tool borrows the Gulf hydrographic chart for type, palette, density and one signature move, the depth band. Shell, navigation and controls stay standard.",
+    "keyCharacteristics": [
+      "Every figure is shown with its formula and its n.",
+      "Colour carries meaning once: depth means progress, ochre means look, magenta means the wellbeing alert.",
+      "Status is never colour alone.",
+      "Text from the data is only ever rendered as text."
+    ],
+    "rules": [
+      {
+        "name": "The One Magenta Rule",
+        "body": "Magenta appears only for the wellbeing alert.",
+        "section": "colors"
+      },
+      {
+        "name": "The Depth Means Progress Rule",
+        "body": "Darker blue always means further along the scale.",
+        "section": "colors"
+      },
+      {
+        "name": "The Real Minus Rule",
+        "body": "Negative ratings use the true minus sign (U+2212).",
+        "section": "typography"
+      },
+      {
+        "name": "The No Shadow Rule",
+        "body": "If a surface needs lifting, give it a hairline and paper, not a shadow.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do print the arithmetic under every GAS score.",
+      "Do show n beside every proportion.",
+      "Do pair each colour with words or a numeral.",
+      "Do use the true minus sign and tabular figures for ratings.",
+      "Do render every string from the data as text."
+    ],
+    "donts": [
+      "Don't use magenta for anything but the wellbeing alert.",
+      "Don't add shadows, gradients, blur, glass or decorative textures.",
+      "Don't add a kicker or eyebrow above a heading.",
+      "Don't reuse the blue ramp as decoration.",
+      "Don't show the alert, private notes, escalation or commitments to a role the server did not allow them for."
+    ]
+  }
+}
