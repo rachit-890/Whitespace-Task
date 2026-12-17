@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Mapping, Optional
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+VERSION = "0.3.0"  # Phase 3 / T3: API with role enforcement
 DEFAULT_AS_OF = "2026-12-10"
 DEFAULT_DATA_DIR = REPO_ROOT / "data" / "toolA_coaching"
 

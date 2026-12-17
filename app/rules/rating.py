@@ -73,7 +73,7 @@ class Share:
 def valid_ratings(ctx: RuleContext, goal_id: str) -> List[RatingPoint]:
     points = [
         RatingPoint(s.session_date, s.session_id, s.gas_rating)
-        for s in ctx.store.sessions(goal_id=goal_id)
+        for s in ctx.store.rating_rows(goal_id=goal_id)  # rating columns only
         if s.rating_valid and s.gas_rating is not None and s.session_date <= ctx.as_of
     ]
     return sorted(points, key=lambda p: (p.session_date, p.session_id))

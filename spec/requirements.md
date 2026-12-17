@@ -72,7 +72,7 @@ A3 (C04 over caseload) and A16 (CE14 low commitments; CE05 and CE12 inactive) ar
 ### R4. Data Checks screen
 - R4.1 A screen lists every issue record in a table with the columns above, plus counts by handling type and the before/after row counts per file.
 - R4.2 AC: every row removed or changed in R3 appears here. Evidence shown is non-sensitive (IDs and values, never `private_note` text).
-- R4.3 Visibility: partner sees all issues. A coach sees issues for their own coachees plus file-level issues (issues not tied to a coachee who exists, such as A4). The A2 issue (CE21, missing coach) is visible to the partner only, because no coach owns CE21. Coachee and sponsor have no access.
+- R4.3 Visibility: the partner sees every issue except the escalation-related ones (A12, A13 and the unrecognised-flag check X5), because those would reveal that a coachee is escalated (Q5). A coach sees issues for their own coachees (including their escalation-related ones) plus file-level issues (issues not tied to a coachee who exists, such as A4, A14 and A15). File-level aggregated records (A14, A15) show a count-only wording to coaches so other coaches' coachee and goal IDs are not listed. The A2 issue (CE21, missing coach) is visible to the partner only, because no coach owns CE21. Coachee and sponsor have no access.
 
 ### R5. Pathway view (per coachee)
 - R5.1 For each goal: statement, competency, the five written levels (−2 to +2), baseline, latest rating (D1), the position of the latest rating on the five levels, and the trend (R5.2).
@@ -111,7 +111,7 @@ Each flag is one rule function (design §5). Flags carry code, level, plain-lang
 
 ### R9. Roles and access (server-side)
 - R9.1 Roles: coachee, coach, sponsor, partner. A role switch (no login) sets role and subject. The server checks both on every request.
-- R9.2 The permission matrix in design §4 is the contract. A request outside it returns 403 with no data in the body. Missing role headers return 401.
+- R9.2 The permission matrix in design §4 is the contract. A request outside it returns 403 with no data in the body. Missing or unrecognised role, or a missing subject, returns 401. Responses never echo the request.
 - R9.3 AC: for every role × endpoint × subject pair the response matches the matrix (parameterised test).
 - R9.4 The role switch is a demonstration device, not authentication. Anyone can send any header. This limit is stated in the README.
 
@@ -169,7 +169,7 @@ AI coaching chat, video, booking, payments, a login system, any HR connection, e
 | Q7 | S0161 falls before the engagement start. It was not in your decision list. | Excluded row, listed on Data Checks. It does not change any latest rating or flag. |
 | Q8 | An invalid rating on an otherwise good session: drop the whole row or only the rating? | Only the rating (S0023, S0058). The session still counts for date and commitments. |
 | Q9 | Should AI be allowed for goals of an escalated coachee? | No. AI draft endpoints return 409 for CE02 and CE17 goals. |
-| Q10 | Who sees the Data Checks screen? | Partner (all) and coach (own coachees and file-level issues). |
+| Q10 | Who sees the Data Checks screen? | Partner (all except escalation-related issues) and coach (own coachees and file-level issues). Closed in Phase 4. |
 | Q11 | CE21's coach C05 does not exist. | CE21 stays in GAS and stays visible to the partner and the matching sponsor scope. No coach can open CE21. The A2 issue is listed on Data Checks (partner view). |
 | Q12 | Do approved AI levels replace the CSV levels? | They are stored as an overlay in memory, labelled "Coach-approved, AI draft", and lost on restart. The CSV is never written. |
 | Q13 | The share at or above 0 is 100% here and does not change if bad rows are included. | Shown honestly with n = 21. The partner memo will say it cannot separate good from poor coaching on this data. |

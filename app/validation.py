@@ -24,6 +24,8 @@ from app.models import (
 PLACEHOLDER_NOTE = "Private coach note (placeholder)"
 BASELINE_NOTE_TEXT = "no change"  # level -1 wording that conflicts with a -2 baseline
 VALID_RATINGS = {-2, -1, 0, 1, 2}
+# Issues that reveal an escalation. Only the assigned coach may see them (Q5).
+COACH_ONLY_CODES = {"ESCALATION_FLAG_NONCANONICAL", "ESCALATION_NOTE_SENSITIVE", "ESCALATION_FLAG_INVALID"}
 
 KEYS = {
     "coachees": "coachee_id",
@@ -94,12 +96,13 @@ class _Validator:
 
     # ------------------------------------------------------------------ helpers
     def add(self, code: str, table: str, line: Optional[int], row_key: str, field_name: str,
-            message: str, coachee_id: Optional[str] = None) -> None:
+            message: str, coachee_id: Optional[str] = None, summary: str = "") -> None:
         issue_id, severity, handling, effect = CATALOG[code]
         self.issues.append(Issue(
             issue_id=issue_id, code=code, severity=severity, file=FILES[table], line=line,
             row_key=row_key, field=field_name, message=message, handling=handling,
-            effect=effect, coachee_id=coachee_id,
+            effect=effect, coachee_id=coachee_id, summary=summary,
+            coach_only=code in COACH_ONLY_CODES,
         ))
 
     def drop(self, table: str, line: int, kind: str) -> None:
@@ -330,8 +333,7 @@ class _Validator:
 
             if not is_missing(note) and note.strip() != PLACEHOLDER_NOTE:
                 self.add("ESCALATION_NOTE_SENSITIVE", "sessions", row.line, sid, "private_note",
-                         f"session {sid} has note text beyond the placeholder"
-                         f"{' and is escalated' if escalation == 'Y' else ''}; text withheld",
+                         f"session {sid} has note text beyond the placeholder; text withheld",
                          coachee_id=cid)
 
             data.sessions.append(Session(
@@ -349,12 +351,14 @@ class _Validator:
         if wording:
             self.add("BASELINE_LEVEL_WORDING", "goals", None, f"{len(wording)} goals", "baseline_rating",
                      f"{len(wording)} goals have baseline -2 but level -1 reads 'No change from baseline': "
-                     + ", ".join(wording))
+                     + ", ".join(wording),
+                     summary=f"{len(wording)} goals have baseline -2 but level -1 reads 'No change from baseline'.")
         none_track = [c.coachee_id for c in data.coachees if c.nationalisation_track == "None"]
         if none_track:
             self.add("NONE_STRING_TRACK", "coachees", None, f"{len(none_track)} coachees", "nationalisation_track",
                      f"{len(none_track)} coachees have the text 'None' as track (a real value, not missing): "
-                     + ", ".join(none_track))
+                     + ", ".join(none_track),
+                     summary=f"{len(none_track)} coachees have the text 'None' as track (a real value, not missing).")
 
     # ------------------------------------------------------------------ invariants
     def check_invariants(self, data: CleanData) -> None:

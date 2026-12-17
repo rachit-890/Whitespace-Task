@@ -2,13 +2,14 @@
 
 Total budget: **165 minutes of work + 15 minutes buffer = 180 minutes.** Each phase ends in a check you can run. Do not start a phase until the previous check passes. Requirement and test IDs refer to `requirements.md` and `design.md`.
 
-## Progress (Phase 3 = T0 to T2)
+## Progress
 
 | Phase | Status | Notes |
 |---|---|---|
-| T0 | Partly done | Clean venv installs. `config.py` (os.environ only) and `pytest.ini` done. `main.py` and `/api/meta` are deferred to Phase 4 (owner scoped Phase 3 to no API), so the uvicorn and curl check was not run. Smoke test replaced by `tests/test_config.py`. |
-| T1 | Done | `loader.py`, `validation.py`, `store.py`, `context.py`; `python -m app.loader --report` shows 22/4/50/245 → 21/4/49/243 and 14 issues. `GET /api/data-checks` (T1.4) deferred with the API. |
+| T0 | Done | Clean venv installs. `config.py` (os.environ only), `pytest.ini`, `main.py` and `GET /api/meta` done. The static mount is deferred to T4 (there is no `static/` yet). |
+| T1 | Done | `loader.py`, `validation.py`, `store.py`, `context.py`; `GET /api/data-checks` done in T3. `python -m app.loader --report` shows 22/4/50/245 to 21/4/49/243 and 14 issues. |
 | T2 | Done | `rules/rating.py`, `rules/flags.py`; golden values match `analysis/oracle_A.py` (21 of 21 comparisons). |
+| T3 | Done | `access.py`, `views.py`, `api.py`; routes: meta, subjects, pathway, caseload, notes, sponsor and partner overview, data-checks. Permission, privacy, canary and Data Checks tests. `/brief` and the AI routes belong to T5. |
 
 | Phase | Minutes | Cumulative | Ends with |
 |---|---|---|---|

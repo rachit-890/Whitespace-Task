@@ -1,6 +1,6 @@
 # 1:1 Coaching Pathway Tracker (Tool A)
 
-Status: **data loading, validation and the rule functions (GAS, trend, flags) are built and tested. There is no API, no web page and no AI module yet.** Everything marked TODO depends on code that is not written. Statements in "Specified" form describe what the build must do, not what it does today.
+Status: **data loading, validation, the rule functions (GAS, trend, flags) and the JSON API with server-side role enforcement are built and tested. There is no web page and no AI module yet.** Everything marked TODO depends on code that is not written. Statements in "Specified" form describe what the build must do, not what it does today.
 
 ## 1. What it is
 
@@ -18,7 +18,7 @@ python3 -m venv .venv
 
 Then open http://127.0.0.1:8000
 
-TODO: not verified. `app/main.py` does not exist yet, so the third command fails today. The first two commands work. Verify in a fresh clone after the build, and add the Windows equivalents if needed.
+The server starts and serves JSON only: try `curl http://127.0.0.1:8000/api/meta`. There is no web page yet (that is the frontend task); interactive API docs are at `/docs`. TODO: verify in a fresh clone after the full build, and add Windows equivalents if needed.
 
 Configuration is read from environment variables only (`AS_OF`, `DATA_DIR`, `AI_ENABLED`, `AI_API_KEY`, ...). There is no `.env` file reader: export the variables in your shell. `.env.example` lists the names.
 
@@ -28,11 +28,11 @@ Configuration is read from environment variables only (`AS_OF`, `DATA_DIR`, `AI_
 .venv/bin/pytest -q
 ```
 
-Covers configuration, data checks (A1 to A16), the "None" regression tests, and the GAS, trend and flag rules. TODO: permission, API, AI and page tests do not exist yet.
+Covers configuration, data checks (A1 to A16), the "None" regression tests, the GAS, trend and flag rules, and the API: permission matrix, privacy (including SQL-level proof for the sponsor), a canary test for private notes, and Data Checks visibility. TODO: AI and page tests do not exist yet.
 
 ## 4. Roles and what each can see
 
-Specified. Enforced on the server on every call (role and subject), not only in the page. TODO after build: confirm each cell with the permission tests.
+Implemented and tested at the API (no page yet). Enforced on the server on every call (role and subject), not only in the page. Send `X-Role` and `X-Subject` headers. A missing or unrecognised role is 401; an unknown subject, a resource the role may not use, or a coachee outside the role's scope is 403 with an empty body (`{"detail":"forbidden"}`).
 
 | | Coachee | Coach | Sponsor | Partner |
 |---|---|---|---|---|
@@ -41,11 +41,11 @@ Specified. Enforced on the server on every call (role and subject), not only in 
 | Coach flags | no | own caseload (all five) | no | all except escalation |
 | Escalation alert "Refer under the wellbeing protocol" | no | own coachees only | no | no |
 | Private coach note | no | own coachees only | **never** | no |
-| Data Checks | no | own coachees plus issues not tied to a coachee | no | all |
+| Data Checks | no | own coachees plus issues not tied to a coachee | no | all except escalation-related issues |
 
 **The role switch is a demo device and is NOT authentication.** Anyone can send any role and subject. The server checks the pair on every call so the rules are tested, but there is no login, no password and no identity proof. A real deployment needs real sign-in.
 
-The sponsor never receives the private note: it is stored in a separate table, and the sponsor responses are built from a fixed list of allowed fields.
+The sponsor never receives the private note, commitments or escalation data: they are not even selected from the database for a sponsor request (tests record the SQL), and the sponsor responses are built from models that have no such fields. CE21 (whose coach C05 is missing from the coaches file) cannot be opened by any coach; the partner and the matching sponsor (Bank Alpha, Head of function) can.
 
 ## 5. How the numbers are computed
 
@@ -76,7 +76,7 @@ See [docs/DECISIONS.md](docs/DECISIONS.md). Open questions and the defaults used
 
 The tool will list every bad row on a Data Checks screen with how it affects the results, instead of using it silently. The source files in `data/toolA_coaching/` are never edited. The full list, with line numbers, evidence and handling, is in [logs/DATA_ISSUES.md](logs/DATA_ISSUES.md). Handling types are: quarantined (row removed), excluded (row or field not used), corrected (value fixed with a note) and flagged (used, with a warning).
 
-TODO after build: state the exact number of issues the screen shows (14 expected) and link the screen.
+The API serves them at `GET /api/data-checks` (coach and partner only): 14 records in the data, 12 of them visible to the partner (escalation-related records are shown only to the assigned coach). TODO after build: link the screen.
 
 ## 8. AI
 

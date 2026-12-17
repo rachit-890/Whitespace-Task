@@ -15,8 +15,10 @@ Companion to `requirements.md` (R-numbers, D-numbers and Q-numbers refer to it).
   rules/
     rating.py             latest rating, trend, goal/coachee GAS, share >= 0
     flags.py              flag registry + one function per flag
-  access.py               role/subject resolution, scope, permission matrix, serializers (DTOs per role)
-  api.py                  routes (thin: resolve role -> call rules -> serialise via access.py)
+  access.py               role/subject resolution, scope, PERMISSIONS matrix, guard() dependency
+  views.py                per-role response models (extra=forbid allowlists) and their builders
+  context.py              RuleContext (store + as-of) and build_context()
+  api.py                  routes (thin: guard -> view builder)
   ai_client.py            the only module that talks to a model
   brief.py                pre-session brief (deterministic text from computed facts)
   static/                 index.html, app.js, style.css (no build step, no CDN)
@@ -89,7 +91,7 @@ Issue evidence for A13 reads "session S0190 is escalated; note text withheld". T
 | sponsor | `"<bank>\|<sponsor_role>"` (a pipe joins the two parts) | coachees with that bank and sponsor_role (Q1) |
 | partner | `"partner"` | all coachees |
 
-Missing headers: 401. Unknown subject, or a path outside the scope: 403 with `{"detail":"forbidden"}` and nothing else. The role switch is not authentication (R9.4).
+Missing headers, an unrecognised role, or a blank subject: 401 `{"detail":"unauthenticated"}`. Unknown subject for the role (including coach `C05`, who is not in coaches.csv), a resource the role may not use, or a coachee outside the scope: 403 `{"detail":"forbidden"}` and nothing else. Only the partner gets 404 for a coachee or coach that does not exist. No error body echoes the request. The role switch is not authentication (R9.4).
 
 **Matrix** (✔ allowed, ✖ never present in the response):
 
@@ -104,7 +106,7 @@ Missing headers: 401. Unknown subject, or a path outside the scope: 403 with `{"
 | ESCALATION flag and alert text | ✖ | own coachees ✔ | ✖ | ✖ |
 | `escalation_flag` field | ✖ | own ✔ | ✖ | ✖ |
 | `private_note` | ✖ | own coachees ✔ | ✖ | ✖ |
-| Data Checks | ✖ | own coachees' issues + file-level ✔ | ✖ | all ✔ |
+| Data Checks | ✖ | own coachees' issues (incl. escalation-related) + file-level, count-only wording for aggregates ✔ | ✖ | all except escalation-related issues (A12, A13, X5) ✔ |
 | Pre-session brief | ✖ | own coachees ✔ | ✖ | ✖ |
 | AI level drafts: create, edit, approve, reject | ✖ | own goals ✔ (not for escalated coachees) | ✖ | ✖ |
 | Approved AI levels (read) | own ✔ | own ✔ | scope ✔ | all ✔ |
@@ -115,7 +117,9 @@ Notes: CE21 (coach C05 missing) is in the partner scope and in the sponsor scope
 
 The matrix is a single Python dict `PERMISSIONS[(role, resource)] -> scope rule`. The routes call `require(role, resource)`; the tests iterate over the same dict, so a new resource without a rule fails the "every resource has a rule" test.
 
-**Serialisation by allowlist.** Each role has its own DTO classes (`CoacheeView`, `CoachView`, `SponsorView`, `PartnerView`). A field not declared on the DTO cannot be emitted. The SQL query for a sponsor request does not select commitments, escalation or notes at all, so a coding slip cannot leak them.
+**Serialisation by allowlist.** Each role has its own pydantic response models in `views.py` (`CoacheePathwayView`, `CoachPathwayView`, `SponsorPathwayView`, `PartnerPathwayView`, and the caseload, notes, overview and Data Checks models), all with `extra="forbid"`. A field not declared on a model cannot be emitted, and a builder that passes one fails at once. The sponsor models have no commitments, flags, alert, escalation or note field at all.
+
+**Narrow data reads.** The data layer exposes column-limited reads (`rating_rows`, `commitment_rows`, `session_dates`, `escalation_rows`) so a request selects only what its role needs. A sponsor request reads rating columns only: no commitments, escalation flag, sponsor check-in or note is selected. Flags a role may not see (ESCALATION for the partner) are not evaluated at all (`REGISTRY.evaluate(role=...)`). Note text is read by one store method, called from one view function, used by one route (`/notes`). Tests record the SQL to prove this.
 
 ## 5. Rule functions (`rules/`)
 
@@ -169,7 +173,7 @@ All routes need `X-Role` and `X-Subject`, except `/api/meta`, `/api/subjects` an
 | `GET /api/meta` | any | as_of, ai_enabled, GAS formula text, version |
 | `GET /api/subjects?role=` | any | selectable ids and display names only (for the role switch) |
 | `GET /api/coachees/{id}/pathway` | all four, within scope | goals, levels, baseline, latest, trend, GAS |
-| `GET /api/coach/caseload` | coach, partner (`?coach_id=`) | coachees with GAS, last session, flags; coach-level flag |
+| `GET /api/coach/caseload` | coach (own; another `?coach_id=` is 403), partner (all coaches, or `?coach_id=`; unknown id is 404) | coachees with GAS, last session, flags; coach-level flag; alert for the coach only |
 | `GET /api/coachees/{id}/notes` | coach (own) | private notes and escalation alert |
 | `GET /api/coachees/{id}/brief` | coach (own) | pre-session brief |
 | `GET /api/sponsor/overview` | sponsor | scope coachees with GAS, share at or above 0 |

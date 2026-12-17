@@ -26,12 +26,18 @@ As-of date for every calculation: 2026-12-10. Tool A only. Spec references (D, Q
 | 20 | Config reads `os.environ` only. There is no `.env` parser. `.env.example` is a template of variable names to export | No extra package, no hidden file reading (owner decision, Phase 3) |
 | 21 | Trend with fewer than 2 valid ratings is "n/a", even when a baseline exists | Owner decision, Phase 3 (D11, Q15 closed) |
 | 22 | A flag rule returns `FlagHit(reason, facts)` or None; the registry adds code, level, subject and visibility | Keeps a new flag to one function with no repeated boilerplate |
+| 23 | Missing or unrecognised role, or blank subject: 401. Unknown subject, forbidden resource or out-of-scope coachee: 403 with `{"detail":"forbidden"}`. Only the partner gets 404 for something that does not exist. No error echoes the request | Callers learn nothing about what exists; the spec only named missing headers (401) and unknown subjects (403), so unrecognised role is my reading |
+| 24 | The partner's Data Checks omit the escalation-related issues (A12 flag normalised, A13 note text, X5 unrecognised flag) | Those records would reveal that a coachee is escalated, which the partner must not learn (Q5). Spec R4.3 and design section 4 updated |
+| 25 | Coaches see count-only wording for aggregated file-level issues (A14, A15) | The full message lists coachee and goal IDs from other coaches' caseloads |
+| 26 | The data layer has narrow reads (`rating_rows`, `commitment_rows`, `session_dates`, `escalation_rows`). A role's flags that it may not see are not evaluated | "Not selected, not merely filtered": a sponsor request never reads commitments, escalation or notes; the partner request never reads escalation |
+| 27 | Exceptions are caught in the middleware, logged by type only, and answered with a generic 500. The SQLite connection is shared across threads behind a lock | A message could contain data, and a re-raised exception makes the server log a traceback. FastAPI runs sync routes in a thread pool |
+| 28 | Pydantic response models use `extra="forbid"` and exist per role | A field that is not declared cannot be emitted by mistake |
 
 ## Open questions (defaults are used until you decide)
 
 | Question | Default in the spec |
 |---|---|
-| Who sees the Data Checks screen? (Q10) | Partner sees all. A coach sees issues for own coachees plus issues not tied to an existing coachee (A4). The CE21 issue (A2) is partner only |
+| Who sees the Data Checks screen? (Q10) | Closed in Phase 4: partner sees all except escalation-related issues. A coach sees issues for own coachees plus issues not tied to an existing coachee (A4, A14, A15). The CE21 issue (A2) is partner only |
 | Do approved AI levels replace the CSV levels? (Q12) | Stored as an in-memory overlay labelled "Coach-approved, AI draft", lost on restart |
 | Consent for AI use has no field in the data (Q14) | AI is coach-initiated only; real consent capture is a next step |
 | `logs/DATA_ISSUES.md` now covers Tool A only | The Tool B and C lists were moved unchanged to `analysis/DATA_ISSUES_toolB_toolC.md`; delete that file if you prefer |

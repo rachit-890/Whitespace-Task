@@ -52,3 +52,27 @@ def source_files_untouched(config):
     yield
     after = helpers.source_hashes(config.data_dir)
     assert after == before, "a test run changed the source CSVs"
+
+
+# ------------------------------------------------------------------ API fixtures (T3)
+import warnings  # noqa: E402
+
+from fastapi.testclient import TestClient  # noqa: E402
+
+from app.main import create_app  # noqa: E402
+
+
+@pytest.fixture(scope="session")
+def client(config):
+    """The real app over the real CSVs. Errors come back as responses, not exceptions."""
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        application = create_app(config)
+    return TestClient(application, raise_server_exceptions=False)
+
+
+@pytest.fixture(scope="session")
+def matrix(client, clean):
+    """Every principal x every guarded request, run once and shared by the API tests."""
+    import matrix as matrix_module
+    return matrix_module.run_matrix(client, clean)

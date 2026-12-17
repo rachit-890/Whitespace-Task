@@ -69,11 +69,23 @@ class FlagRegistry:
         other._specs = dict(self._specs)
         return other
 
-    def evaluate(self, ctx: RuleContext) -> List[FlagResult]:
+    def evaluate(
+        self,
+        ctx: RuleContext,
+        role: Optional[str] = None,
+        coachee_ids: Optional[Iterable[str]] = None,
+        coach_ids: Optional[Iterable[str]] = None,
+    ) -> List[FlagResult]:
+        """Evaluate flags. With `role`, flags that role may not see are NOT evaluated at all
+        (so the partner path never even computes ESCALATION). With ids, only those subjects run."""
         results: List[FlagResult] = []
-        coachee_ids = [c.coachee_id for c in ctx.store.coachees()]
-        coach_ids = [c.coach_id for c in ctx.store.coaches()]
+        all_coachees = [c.coachee_id for c in ctx.store.coachees()]
+        all_coaches = [c.coach_id for c in ctx.store.coaches()]
+        coachee_ids = all_coachees if coachee_ids is None else sorted(set(coachee_ids) & set(all_coachees))
+        coach_ids = all_coaches if coach_ids is None else sorted(set(coach_ids) & set(all_coaches))
         for spec in self._specs.values():
+            if role is not None and role not in spec.visible_to:
+                continue
             subjects = coachee_ids if spec.level == "coachee" else coach_ids
             for subject in subjects:
                 hit = spec.fn(ctx, subject)
@@ -105,7 +117,7 @@ def caseload_counts(ctx: RuleContext) -> Dict[str, int]:
 def commitment_totals(ctx: RuleContext, coachee_id: str) -> Tuple[int, int]:
     """(kept, made) over included sessions with valid commitments, up to as-of (R3 A8)."""
     kept = made = 0
-    for s in ctx.store.sessions(coachee_id=coachee_id):
+    for s in ctx.store.commitment_rows(coachee_id):
         if s.commitments_valid and s.session_date <= ctx.as_of:
             kept += s.commitments_kept or 0
             made += s.commitments_made or 0
@@ -115,7 +127,7 @@ def commitment_totals(ctx: RuleContext, coachee_id: str) -> Tuple[int, int]:
 # ------------------------------------------------------------------------- flags
 @flag(code="NO_SESSION_28D", level="coachee", visible_to={"coach", "partner"})
 def no_session_28d(ctx: RuleContext, coachee_id: str) -> Optional[FlagHit]:
-    dates = [s.session_date for s in ctx.store.sessions(coachee_id=coachee_id) if s.session_date <= ctx.as_of]
+    dates = [d for d in ctx.store.session_dates(coachee_id) if d <= ctx.as_of]
     if not dates:
         return FlagHit("No session on record", {"last_session": None, "days_since": None})
     last = max(dates)
@@ -151,7 +163,7 @@ def low_commitments(ctx: RuleContext, coachee_id: str) -> Optional[FlagHit]:
 
 @flag(code="ESCALATION", level="coachee", visible_to={"coach"}, severity="alert")
 def escalation(ctx: RuleContext, coachee_id: str) -> Optional[FlagHit]:
-    ids = [s.session_id for s in ctx.store.sessions(coachee_id=coachee_id)
+    ids = [s.session_id for s in ctx.store.escalation_rows(coachee_id)
            if s.escalation == "Y" and s.session_date <= ctx.as_of]
     if not ids:
         return None

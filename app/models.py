@@ -66,6 +66,43 @@ class Session:
 
 
 @dataclass(frozen=True)
+class RatingRow:
+    """The only session columns the rating rules need (no commitments, escalation or notes)."""
+
+    session_id: str
+    goal_id: str
+    coachee_id: str
+    session_date: date
+    gas_rating: Optional[int]
+    rating_valid: bool
+
+
+@dataclass(frozen=True)
+class CommitmentRow:
+    session_date: date
+    commitments_made: Optional[int]
+    commitments_kept: Optional[int]
+    commitments_valid: bool
+
+
+@dataclass(frozen=True)
+class EscalationRow:
+    session_id: str
+    session_date: date
+    escalation: str
+
+
+@dataclass(frozen=True)
+class NoteRow:
+    """Returned only to the assigned coach's notes route."""
+
+    session_id: str
+    session_date: date
+    escalation: str
+    note: str
+
+
+@dataclass(frozen=True)
 class Issue:
     issue_id: str  # A1..A15 for the planted errors; X1.. for defensive checks
     code: str
@@ -78,6 +115,8 @@ class Issue:
     handling: str  # DEDUPED | QUARANTINED | EXCLUDED_ROW | EXCLUDED_FIELD | CORRECTED | FLAGGED
     effect: str  # plain-language effect on results
     coachee_id: Optional[str] = None  # None means file-level
+    summary: str = ""  # count-only wording safe for coaches (aggregated records)
+    coach_only: bool = False  # escalation-related: never shown to the partner
 
 
 @dataclass
