@@ -6,13 +6,7 @@ Each formal entry has five parts:
 
 prompt | AI output | what was wrong | how caught | test that now prevents it
 
-Formal entries (TODO after build; curate from the working notes below, do not exceed 5):
-
-- E1 TODO
-- E2 TODO
-- E3 TODO
-
-Candidate for the "AI was wrong" entry, from Phase 1: a profiler read the text `None` as null | `nationalisation_track` showed 11 nulls | the value counts printed beside it showed the string None | caught by reading the output | `test_none_*` regression tests (design section 9.2). Replace it with a real build-phase error if one occurs.
+Formal entries (5) are in logs/AI_LOG_SUMMARY.md. This file is the full working log.
 
 ## Working notes (kept as written; not the formal entries)
 
@@ -102,3 +96,4 @@ Tool: Kiro CLI (model chosen automatically by the service; exact model name not 
 47. **Do the tests have teeth?** 11 mutations on copies for the brief and the wording fix (brief lists the note-related record, partner allowed on the brief, `SELECT *` in the sponsor check-in read, real note text in the summary, wellbeing line for every coachee, wrong GAS total, UI says "None" again, brief fetched for every role, AI line says On without a built feature, and two browser-level variants). Each was caught by at least one test. Plus the three mutations in entry 46.
 48. **Verification in a fresh copy.** I copied the folder without `.venv` and caches and ran the README's three commands exactly (`python3 -m venv .venv`, `.venv/bin/pip install -r requirements.txt`, `.venv/bin/uvicorn app.main:app`, with the interpreter named explicitly), then fetched `/`, `/api/meta` and a brief (partner got 403), then ran `.venv/bin/pytest -q`. Python 3.11.17, 3.12.16 and 3.15.2 each: server answers, 225 tests passed. Not verified: Windows, macOS, Python 3.13 and 3.14, a real `git clone` (the folder is not a git repository). Your instruction said to remove TODO markers for what "I verified"; I read that as me verifying in a fresh copy and did so. Please re-run the three commands on your own machine before relying on it.
 49. Judgement calls for you to confirm: the memo omits how many coachees have a wellbeing alert (partners must not learn about escalation); the first memo draft was 607 words and I cut it to 491 to fit one page; the brief includes the wellbeing line for the assigned coach; `/api/meta` now has `ai_drafting_built: false` and the page shows "AI: Off" unless a drafting feature exists, so `AI_ENABLED=true` cannot make it claim one.
+50. **AI was wrong, caught by the owner (Rachit):** the coach caseload table showed the literal text "None" in the Flags column for coachees with no flags. This is the same string as the nationalisation_track data trap, and it reads as a null value. All 203 tests passed at the time; the owner found it by looking at the coach screen. Fix: the cell now says "No flags". Prevented by: a static test that fails if the UI scripts use "None" as display text, and a browser check that reads every Flags cell.

@@ -12,7 +12,7 @@ A web tool you start with one command and open in a browser, with four views: co
 As of 10 December 2026 the sample has 21 coachees and a mean GAS (the coaching score, −2 to +2) of 1.17.
 - **21 of 21 are at or above 0.** With no spread, the score cannot separate stronger from weaker coaching.
 - **Trend rule:** a goal's trend is its latest rating minus the one before. With only one valid rating it shows "n/a", even if a baseline exists.
-- **Four things need a look:** two coachees with no session for 40 days, one with three identical latest ratings, one who kept 5 of 35 commitments, and one coach with 6 coachees against a maximum of 4.
+- **Five things need a look:** two coachees with no session for 40 days, one with three identical latest ratings, one who kept 5 of 35 commitments, and one coach with 6 coachees against a maximum of 4.
 - **Data problems:** the partner screen lists 12 (for example a duplicate coachee and a coachee whose coach is not on file). A few more concern single coachees and show only to their coach.
 
 ## What I cut
