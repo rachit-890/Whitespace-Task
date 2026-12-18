@@ -31,6 +31,7 @@ def meta(request: Request) -> dict:
         "as_of": ctx.as_of.isoformat(),
         "ai_enabled": request.app.state.config.ai_enabled,
         "version": VERSION,
+        "ai_drafting_built": False,  # AI drafting is not built; the tool runs fully without AI
         "gas_formula": views.GAS_FORMULA,
         "trend_rule": views.TREND_RULE,
         "roles": list(ROLES),

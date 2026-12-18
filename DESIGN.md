@@ -220,10 +220,13 @@ Ochre fill, ochre-brown text, 1px ochre edge, 4px corners, 0.8125rem 600. Always
 Full-width Alert Magenta panel with a drawn warning icon, the heading "Wellbeing alert", a line saying only the assigned coach sees it, and one line per coachee: name (a link), a dash, and the alert text in bold.
 
 ### Data table
-Header on Header Tint with bold labels; hairline row dividers; rows 40px or more; numeric columns end-aligned; sortable columns carry a button and a caret. Empty tables say why they are empty.
+A row with no flags says "No flags" in muted text, never "None". Header on Header Tint with bold labels; hairline row dividers; rows 40px or more; numeric columns end-aligned; sortable columns carry a button and a caret. Empty tables say why they are empty.
 
 ### Depth-band goal (signature)
 The five written levels stacked best first, each a full-width band in its depth colour with its numeral at the start, the written text, and "Baseline" (dashed outline) and "Latest" (solid ink) chips where they apply. Beside it the rating history is drawn over the same five bands: a dashed baseline, a track through the valid ratings, hollow dots for earlier sessions and a solid dot for the latest, each labelled with its value, first and last dates underneath. The track is drawn in once on load (800 ms, exponential ease-out) and not at all under reduced motion.
+
+### Pre-session brief
+A white panel (hairline border, 6px corners) titled "Pre-session brief", shown to the assigned coach between the alert and the GAS score. A muted line says it is computed with fixed rules and no AI; a bold one-sentence summary follows (the wellbeing line comes first when there is one); then one row per fact: a bold topic with a colon, the sentence, and under it a small muted line saying where the numbers come from. Rows are separated by hairlines. No icons, no colour beyond the neutrals.
 
 ### Formula box
 White panel titled "How these numbers are worked out", holding the GAS formula and the trend rule verbatim from the server. It appears on every page that shows a score.

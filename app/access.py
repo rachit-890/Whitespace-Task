@@ -46,6 +46,17 @@ PERMISSIONS: Dict[Tuple[str, str], str] = {
     ("partner", "data_checks"): "all",
 }
 
+# Rules for features added after the T3 route table. Kept apart so the T3 table stays exactly as tested;
+# authorize() and guard() read both. "brief" is the pre-session brief: the assigned coach only.
+FEATURE_PERMISSIONS: Dict[Tuple[str, str], str] = {
+    ("coach", "brief"): "caseload",
+}
+
+
+def all_permissions() -> Dict[Tuple[str, str], str]:
+    return {**PERMISSIONS, **FEATURE_PERMISSIONS}
+
+
 UNAUTHENTICATED = HTTPException(status_code=401, detail="unauthenticated")
 FORBIDDEN = HTTPException(status_code=403, detail="forbidden")
 
@@ -93,7 +104,7 @@ def resolve_principal(ctx: RuleContext, role_header: Optional[str], subject_head
 
 def authorize(ctx: RuleContext, principal: Principal, resource: str, coachee_id: Optional[str] = None) -> None:
     """Raise 403 (or 404 for the partner) unless the principal may use the resource on that coachee."""
-    if (principal.role, resource) not in PERMISSIONS:
+    if (principal.role, resource) not in all_permissions():
         raise FORBIDDEN
     if coachee_id is not None and coachee_id not in principal.scope:
         if principal.role == "partner":
@@ -103,7 +114,7 @@ def authorize(ctx: RuleContext, principal: Principal, resource: str, coachee_id:
 
 def guard(resource: str, coachee_param: Optional[str] = None) -> Callable[..., Principal]:
     """FastAPI dependency factory. Every non-public route must use it (a test enforces this)."""
-    if resource not in PUBLIC_RESOURCES and not any(r == resource for _, r in PERMISSIONS):
+    if resource not in PUBLIC_RESOURCES and not any(r == resource for _, r in all_permissions()):
         raise ValueError(f"resource {resource!r} has no rule in PERMISSIONS")
 
     def dependency(

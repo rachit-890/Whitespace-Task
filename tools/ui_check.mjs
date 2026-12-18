@@ -79,6 +79,12 @@ const settled = `(() => { const m = document.getElementById('main'); return !!m 
 const text = () => evaluate("document.getElementById('main').innerText");
 const count = (sel) => evaluate(`document.querySelectorAll(${JSON.stringify(sel)}).length`);
 const exists = async (sel) => (await count(sel)) > 0;
+// the text of every cell in a "Flags" column, across all tables on the page
+const flagCells = () => evaluate(`(() => { const out = []; for (const t of document.querySelectorAll('table.data')) {
+  const heads = [...t.querySelectorAll('thead th')].map((th) => th.innerText.trim());
+  const i = heads.indexOf('Flags'); if (i < 0) continue;
+  for (const tr of t.querySelectorAll('tbody tr[data-row]')) out.push(tr.children[i].innerText.trim().split('\\n')[0]); }
+  return out; })()`);
 
 async function load() {
   await send("Page.navigate", { url: base + "/" });
@@ -139,11 +145,14 @@ try {
   check("partner: no wellbeing alert or escalation anywhere", !/wellbeing|escalation flag|refer under/i.test(t) && !(await exists('[data-view="alert"]')));
   check("partner: CE21 listed as unknown coach", t.includes("CE21 is assigned to C05"));
   check("partner: over caseload coach C04 shown", t.includes("Over maximum caseload"));
+  const partnerCells = await flagCells();
+  check("partner tables: \"No flags\" for unflagged rows and never \"None\"", partnerCells.length >= 20 && !partnerCells.includes("None") && partnerCells.includes("No flags"), JSON.stringify(partnerCells.slice(0, 8)));
   check("partner: has Data Checks nav", (await evaluate("[...document.querySelectorAll('#nav a')].map(a=>a.textContent).join('|')")) === "Overview|Data Checks");
   await shot("partner-desktop.png", 1440, 900);
   await click('a[href="#/coachee/CE21"]');
   t = await text();
   check("partner opens CE21 and sees the missing-coach notice", t.includes("Coach C05 is not in the coaches file") && t.includes("Coachee 21"));
+  check("partner pathway has no brief", !(await exists('[data-view="brief"]')));
   check("partner pathway has goal bands and a formula", (await count(".goal")) >= 2 && (await count(".level.b2")) >= 2 && t.includes("How these numbers are worked out"));
 
   // ---- coach C04: alert, over caseload, notes
@@ -151,8 +160,13 @@ try {
   t = await text();
   check("C04: alert banner with the exact text", (await evaluate("document.querySelector('[data-view=\"alert\"]')?.innerText || ''")).includes("Refer under the wellbeing protocol"));
   check("C04: alert names Coachee 17", (await evaluate("document.querySelector('[data-view=\"alert\"]').innerText")).includes("Coachee 17"));
+  check("alert banner separates the name from the alert text", (await evaluate("document.querySelector('[data-view=\"alert\"] li').innerText")).includes("Coachee 17 (CE17) \u2014 Refer under the wellbeing protocol"));
   check("C04: over-caseload notice 6 against 4", (await evaluate("document.querySelector('[data-view=\"over-caseload\"]')?.innerText || ''")).includes("6 active coachees against a maximum of 4"));
   check("C04: caseload has 6 rows", (await count("table.data tbody tr[data-row]")) === 6);
+  check("caseload opens with the flagged coachee first (sorted by flags, highest first)", (await evaluate("document.querySelector('table.data tbody tr[data-row]').dataset.row")) === "CE17");
+  const c04cells = await flagCells();
+  check("coach caseload: a row with no flags says \"No flags\"", c04cells.filter((x) => x === "No flags").length === 5, JSON.stringify(c04cells));
+  check("coach caseload: the string \"None\" is never a flag cell value", !c04cells.includes("None") && c04cells.length === 6, JSON.stringify(c04cells));
   const sortBefore = await evaluate("document.querySelector('th[aria-sort=\"ascending\"]')?.innerText.trim()");
   await click("table.data thead button.sort:nth-of-type(1)");
   await evaluate(`(() => { const th=[...document.querySelectorAll('table.data thead th')].find(x=>x.innerText.trim()==='GAS'); th.querySelector('button').click(); })()`);
@@ -166,6 +180,12 @@ try {
   t = await text();
   check("C04 opens CE17: alert, notes and the note text", (await exists('[data-view="alert"]')) && (await exists('[data-view="notes"]')) && t.includes("wellbeing concern raised"));
   check("C04 CE17: private notes labelled coach-only", t.includes("Only you, as the assigned coach, can read these"));
+  const brief = await evaluate("document.querySelector('[data-view=\"brief\"]')?.innerText || ''");
+  check("coach: pre-session brief is shown and says it is computed with no AI", brief.includes("Pre-session brief") && brief.includes("Computed from the data with fixed rules. No AI is used."), brief.slice(0, 120));
+  check("coach: brief carries the alert text and the GAS arithmetic", brief.includes("Refer under the wellbeing protocol") && brief.includes("(1 + 2) \u00f7 2 = 1.50"), brief.slice(0, 300));
+  check("coach: brief never carries note text", !/wellbeing concern|placeholder|private coach note/i.test(brief), brief);
+  check("coach: brief says where each number came from", (await count('[data-view="brief"] li .reason')) >= 6);
+  check("note dates never wrap mid-date", (await evaluate("getComputedStyle(document.querySelector('[data-view=\"notes\"] tbody td')).whiteSpace")) === "nowrap");
   check("goal cards show baseline, latest and trend", (await count('[data-field="trend"]')) >= 2 && (await count('.fix-latest')) >= 2);
   await shot("coach-detail-desktop.png", 1440, 900);
   await shot("mobile.png", 390, 844);
@@ -187,6 +207,7 @@ try {
   t = await text();
   check("sponsor pathway: no notes, flags, commitments or alert", !(await exists('[data-view="notes"]')) && !(await exists('[data-view="alert"]'))
     && !/commitments|flags|private|wellbeing/i.test(t.replace(/How these numbers[\s\S]*$/, "")), t.slice(0, 200));
+  check("sponsor pathway has no brief", !(await exists('[data-view="brief"]')));
   await shot("sponsor-desktop.png", 1440, 900);
 
   // ---- coachee
@@ -194,6 +215,7 @@ try {
   t = await text();
   check("coachee: own pathway with commitments and GAS 0.00", t.includes("Coachee 08") && t.includes("0.00") && t.includes("30 of 35 kept"));
   check("coachee: no flags, notes or alert", !(await exists('[data-view="notes"]')) && !(await exists('[data-view="alert"]')) && !/Flags|wellbeing/.test(t));
+  check("coachee page has no brief", !(await exists('[data-view="brief"]')));
   await shot("coachee-desktop.png", 1440, 900);
   await goto("#/coachee/CE02");
   check("coachee cannot open another coachee", (await evaluate("document.querySelector('[data-view=\"error\"]')?.dataset.status")) === "403");

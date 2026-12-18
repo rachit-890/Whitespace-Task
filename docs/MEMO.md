@@ -1,21 +1,29 @@
 # Partner memo: 1:1 Coaching Pathway Tracker
 
-One page. Plain language, written for non-technical partners. Lead with the answer. TODO after build: fill every section from the running tool; delete these prompts.
+**The answer:** the tool works on the sample data, runs fully without AI, and shows who needs attention. Do not use its headline score to judge coaching quality: 21 of 21 coachees are at or above 0, which cannot separate stronger from weaker coaching. Use the flags.
 
 ## Problem
-TODO: one or two sentences. Coaching goals and progress sit in notes and spreadsheets, so nobody sees who needs attention, and sponsors cannot see progress without seeing private notes.
+Coaching goals and progress sit in notes and spreadsheets. A coach cannot see who needs attention before a session, and a sponsor cannot see progress without risking the private notes.
 
 ## What I built
-TODO: what the tool does, in 3 or 4 plain sentences. Name who sees what (coachee, coach, sponsor, partner).
+A web tool you start with one command and open in a browser, with four views: coachee, coach, sponsor and White Spaces partner. Each goal shows five written levels, the baseline, the latest rating and the trend. Coaches also get a caseload table with flags, a **pre-session brief** built only from the data (each line says where its numbers come from), and the private notes. Sponsors never see notes or commitments; the server enforces this, not just the page. A **Data Checks** page lists every problem row and how it changes the figures. Wellbeing alerts go to the assigned coach only, so this memo does not report them.
 
 ## How far it goes
-TODO: what the data shows, with the real numbers from the tool as of 2026-12-10 (coachees with a score, share at or above 0, who needs attention and why). State what the data cannot prove.
+As of 10 December 2026 the sample has 21 coachees and a mean GAS (the coaching score, −2 to +2) of 1.17.
+- **21 of 21 are at or above 0.** With no spread, the score cannot separate stronger from weaker coaching.
+- **Trend rule:** a goal's trend is its latest rating minus the one before. With only one valid rating it shows "n/a", even if a baseline exists.
+- **Four things need a look:** two coachees with no session for 40 days, one with three identical latest ratings, one who kept 5 of 35 commitments, and one coach with 6 coachees against a maximum of 4.
+- **Data problems:** the partner screen lists 12 (for example a duplicate coachee and a coachee whose coach is not on file). A few more concern single coachees and show only to their coach.
 
 ## What I cut
-TODO: what was left out and why (for example, real login, Arabic layout, saved AI drafts across restarts).
+AI drafting of the five levels is **not built**; nothing calls an AI model, and the tool runs fully without one. Also cut: real sign-in, Arabic right-to-left layout, saving changes, consent capture.
 
 ## Risks
-TODO: the top 3 risks, one line each, with what to do about each.
+1. **The role switch is not security.** Anyone can pick any role. Real data needs sign-in first.
+2. **A 100% score invites the reading "coaching works".** The data cannot support it.
+3. **Data quality.** The sample gave 14 data-check records. Real files will have their own; a person must fix the source.
 
 ## Next steps
-TODO: the one or two things to build next and what each needs from White Spaces.
+1. Add real sign-in.
+2. Confirm five rules I interpreted: who a sponsor is, what "no rating change" means, the commitments window, who sees Data Checks, and what the partner may see about wellbeing.
+3. Build AI-drafted levels (coach edits and approves) once White Spaces decides on consent and a UAE- or Saudi-hosted model.

@@ -93,6 +93,12 @@ class EscalationRow:
 
 
 @dataclass(frozen=True)
+class SponsorCheckinRow:
+    session_date: date
+    sponsor_checkin: str  # "Y" or "N" as recorded
+
+
+@dataclass(frozen=True)
 class NoteRow:
     """Returned only to the assigned coach's notes route."""
 

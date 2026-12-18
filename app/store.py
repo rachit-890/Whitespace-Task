@@ -18,7 +18,7 @@ from typing import Any, Dict, List, Optional, Sequence
 
 from app.models import (
     CleanData, Coach, Coachee, CommitmentRow, EscalationRow, FileStats, Goal, Issue, NoteRow,
-    RatingRow, Session,
+    RatingRow, Session, SponsorCheckinRow,
 )
 
 TABLES = {"coachees", "coaches", "goals", "sessions", "private_notes", "issues"}
@@ -168,6 +168,13 @@ class Store:
             "SELECT session_id, session_date, escalation FROM sessions WHERE coachee_id=?"
             " ORDER BY session_date, session_id", (coachee_id,))
         return [EscalationRow(r["session_id"], date.fromisoformat(r["session_date"]), r["escalation"]) for r in rows]
+
+    def sponsor_checkin_rows(self, coachee_id: str) -> List[SponsorCheckinRow]:
+        """Date and check-in flag only (used by the pre-session brief)."""
+        rows = self._all(
+            "SELECT session_date, sponsor_checkin FROM sessions WHERE coachee_id=? ORDER BY session_date, session_id",
+            (coachee_id,))
+        return [SponsorCheckinRow(date.fromisoformat(r["session_date"]), r["sponsor_checkin"]) for r in rows]
 
     # ------------------------------------------------ full session read (tests, diagnostics)
     def sessions(self, goal_id: Optional[str] = None, coachee_id: Optional[str] = None) -> List[Session]:

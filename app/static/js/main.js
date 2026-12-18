@@ -85,7 +85,8 @@ async function init() {
   state.meta = meta.body;
   state.subjects = subjects.body.subjects;
   $("asof").textContent = state.meta.as_of;
-  $("ai").textContent = state.meta.ai_enabled ? "On" : "Off";
+  // AI drafting is not built, so the page reports Off unless the server says a drafting feature exists.
+  $("ai").textContent = state.meta.ai_enabled && state.meta.ai_drafting_built ? "On" : "Off";
   restore();
   $("role").value = state.role;
   paintSubjects();

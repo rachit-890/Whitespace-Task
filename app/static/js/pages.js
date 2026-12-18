@@ -63,7 +63,7 @@ function flagBadge(flag) {
 }
 
 function flagList(flags) {
-  if (!flags || !flags.length) return h("span", { class: "muted" }, "None");
+  if (!flags || !flags.length) return h("span", { class: "muted" }, "No flags");
   return h("ul", { class: "flaglist" }, flags.map(flagBadge));
 }
 
@@ -112,7 +112,9 @@ async function pathwayPage(ctx, coacheeId, { home }) {
   if (!res.ok) return errorPage(res.status);
   const v = res.body;
   const role = ctx.role;
-  const noteRes = role === "coach" ? await api(`/api/coachees/${enc(coacheeId)}/notes`) : null;
+  const [noteRes, briefRes] = role === "coach"
+    ? await Promise.all([api(`/api/coachees/${enc(coacheeId)}/notes`), api(`/api/coachees/${enc(coacheeId)}/brief`)])
+    : [null, null];
   const back = home ? null : backLink("#/", role === "coach" ? "Caseload" : "Overview");
 
   const gasSection = h("section", { class: "gas", "aria-labelledby": "gas-title" },
@@ -129,6 +131,7 @@ async function pathwayPage(ctx, coacheeId, { home }) {
     back,
     pageHead(v.display_name, h("p", { class: "muted" }, `${v.coachee_id} · as of ${v.as_of}`)),
     v.alert ? alertBanner([{ name: v.display_name, text: v.alert.text }]) : null,
+    briefRes ? briefSection(briefRes) : null,
     role === "partner" && v.coach_in_coaches_file === false
       ? h("p", { class: "notice" }, `Coach ${v.coach_id} is not in the coaches file, so no coach can open this coachee. They are still counted in the GAS figures.`)
       : null,
@@ -147,6 +150,20 @@ async function pathwayPage(ctx, coacheeId, { home }) {
     formulaBox(ctx.meta),
   ];
   return { title: v.display_name, node: h("section", { class: "page", "data-view": "pathway", "data-coachee": v.coachee_id }, parts) };
+}
+
+// The pre-session brief: coach only, computed from the data with fixed rules, no AI.
+function briefSection(res) {
+  if (!res.ok) return null;
+  const b = res.body;
+  return h("section", { class: "brief", "aria-labelledby": "brief-title", "data-view": "brief" },
+    h("h2", { id: "brief-title" }, "Pre-session brief"),
+    h("p", { class: "muted" }, b.built_from),
+    h("p", { class: "brief-summary", "data-field": "brief-summary" }, b.summary),
+    h("ul", { class: "brief-items" }, b.items.map((it) =>
+      h("li", { "data-topic": it.topic },
+        h("strong", null, `${it.topic}:`), " ", it.text,
+        h("span", { class: "reason" }, it.source)))));
 }
 
 function notesSection(res) {

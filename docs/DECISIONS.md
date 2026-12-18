@@ -38,6 +38,13 @@ As-of date for every calculation: 2026-12-10. Tool A only. Spec references (D, Q
 | 32 | The UI reads data only as text nodes (`createTextNode`), never `innerHTML`; a test bans the unsafe calls | Goal statements and notes come from data files |
 | 33 | Visual direction: a Gulf hydrographic chart (depth bands for the five levels). Chosen by the design skill's roll (degraded, no challengers), not by a decision page, because this CLI session cannot hold one | Recorded in `PRODUCT.md`, `.impeccable/surfaces/` and `DESIGN.md`. Say if you want a different world |
 | 34 | The browser test drives real Chrome over the DevTools protocol with Node's built-in WebSocket (`tools/ui_check.mjs`) and is skipped when Node or Chrome is absent | No extra packages, and the page is actually clicked through for each role |
+| 35 | In a caseload table a row with no flags says "No flags", never "None" | "None" reads like a missing value; a test fails if the literal appears as a flag cell |
+| 36 | The pre-session brief is computed from existing rule outputs plus fixed sentence templates, is open to the assigned coach only, and never contains private note text. It does include the wellbeing line when the coachee has the escalation flag | The brief is the coach's own view, where the alert is already shown; the note text stays on the notes screen only |
+| 37 | The brief leaves out the note-related Data Checks record (A13) and lists the other records that changed a number for the coachee | A13 changes no figure and would point at the note |
+| 38 | "Sponsor check-in" in the brief = the most recent date, on or before the as-of date, on which any of the coachee's goal rows has check-in Y | The data has one flag per goal per session; the spec does not define a session-level check-in |
+| 39 | Brief permissions live in `FEATURE_PERMISSIONS` and its route in its own router (`app/brief.py`), not in the T3 table and router | Owner rule: no existing test's expected value may change. The T3 test pins the T3 route list, so adding a route to it would have meant editing it. A new test checks both routers together |
+| 40 | `/api/meta` has `ai_drafting_built: false` and the page shows "AI: Off" unless a drafting feature exists | `AI_ENABLED=true` must not make the page claim an AI feature that is not there |
+| 41 | The memo does not report how many coachees have a wellbeing alert | The partner must not learn about escalation (Q5); the memo goes to partners |
 
 ## Open questions (defaults are used until you decide)
 

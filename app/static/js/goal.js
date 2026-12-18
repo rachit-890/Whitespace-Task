@@ -94,7 +94,7 @@ export function goalCard(goal) {
       h("div", null, h("dt", null, "Baseline"),
         h("dd", { "data-field": "baseline" }, goal.baseline === null ? "Not recorded" : signed(goal.baseline))),
       h("div", null, h("dt", null, "Latest rating"),
-        h("dd", { "data-field": "latest" }, goal.latest === null ? "None yet" : signed(goal.latest))),
+        h("dd", { "data-field": "latest" }, goal.latest === null ? "No rating yet" : signed(goal.latest))),
       h("div", null, h("dt", null, "Trend"),
         h("dd", { "data-field": "trend", class: "trend" }, trend.delta === null ? null : trendIcon(trend.direction), trendText))),
   );

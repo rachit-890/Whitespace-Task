@@ -16,6 +16,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.api import router
+from app.brief import router as brief_router
 from app.config import Config, VERSION, get_config
 from app.context import build_context
 
@@ -35,6 +36,7 @@ def create_app(config: Optional[Config] = None) -> FastAPI:
     application.state.config = config
     application.state.ctx = build_context(config)  # read-only load of the CSVs, validation, store
     application.include_router(router)
+    application.include_router(brief_router)
     application.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
     @application.get("/", include_in_schema=False)

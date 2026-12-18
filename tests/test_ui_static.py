@@ -173,3 +173,24 @@ def test_javascript_unit_tests():
     root = Path(__file__).resolve().parent.parent
     r = subprocess.run([NODE, "--test", "tests/js/*.test.mjs"], cwd=root, capture_output=True, text=True, timeout=120)
     assert r.returncode == 0, r.stdout + r.stderr
+
+
+# ------------------------------------------------------- "No flags", not "None"
+def test_the_flags_column_says_no_flags_and_the_ui_never_uses_the_word_none_as_text():
+    pages = ALL_TEXT["pages.js"]
+    assert 'h("span", { class: "muted" }, "No flags")' in pages
+    for name, text in ALL_TEXT.items():
+        if name.endswith(".js"):
+            assert not re.search(r"""["'`]None["'`]""", text), (name, "the literal 'None' must not be shown")
+    assert "None yet" not in ALL_TEXT["goal.js"]
+
+
+def test_the_ai_status_line_cannot_say_on_without_a_built_feature():
+    assert "ai_drafting_built" in ALL_TEXT["main.js"]
+
+
+def test_brief_is_only_requested_for_the_coach_role():
+    pages = ALL_TEXT["pages.js"]
+    assert "/brief" in pages
+    i = pages.index("/brief")
+    assert 'role === "coach"' in pages[max(0, i - 200):i]  # the fetch sits in the coach branch
