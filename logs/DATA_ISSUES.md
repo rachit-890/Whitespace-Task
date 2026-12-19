@@ -2,7 +2,7 @@
 
 As-of date: 2026-12-10. Source files in `data/toolA_coaching/` are never edited; every handling below is applied in the load layer.
 Format: issue | file/column | evidence | handling | effect on results
-Line numbers are file lines (header = line 1). Handling types: DEDUPED, QUARANTINED, EXCLUDED_ROW, EXCLUDED_FIELD, CORRECTED, FLAGGED. Handling is the specified behaviour (`spec/requirements.md` R3); TODO after build: confirm each row against the running tool and the Data Checks screen (14 records expected: A1, A2, A4 to A15).
+Line numbers are file lines (header = line 1). Handling types: DEDUPED, QUARANTINED, EXCLUDED_ROW, EXCLUDED_FIELD, CORRECTED, FLAGGED. Handling is the implemented behaviour. Confirmed against the running tool: 14 records (A1, A2, A4 to A15); the partner screen shows 12.
 Tools B and C issues were moved to `analysis/DATA_ISSUES_toolB_toolC.md` (not part of this submission).
 
 A1 Exact duplicate coachee | coachees.csv, all columns | CE07 on lines 8 and 23, identical | DEDUPED, logged | 21 coachees, not 22. C02 caseload counts 5, not 6

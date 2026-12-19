@@ -15,16 +15,15 @@ As-of date for every calculation: 2026-12-10. Tool A only. Spec references (D, Q
 | 9 | G050/CE99 is excluded from GAS and listed. CE21 stays in GAS, with missing coach C05 flagged on Data Checks | G050 belongs to nobody. CE21 is a real coachee whose only problem is a missing coach record |
 | 10 | Sponsor scope = bank + sponsor role | The data gives a sponsor role, not a person, so this is the narrowest scope the data supports (Q1) |
 | 11 | Partner sees no escalation flag or alert. Only the assigned coach sees the alert and the private note | Wellbeing information stays with the person responsible for it (Q5, Q6) |
-| 12 | AI drafting returns 409 for escalated coachees' goals | Conservative: no generated content for a coachee under a wellbeing referral (Q9) |
+| 12 | Planned, not built: AI drafting returns 409 for escalated coachees' goals | Conservative: no generated content for a coachee under a wellbeing referral (Q9) |
 | 13 | "No rating change" = the last 3 valid ratings of a goal are equal; any flagged goal flags the coachee | A literal reading of "no rating change over the last 3 sessions" (Q2) |
 | 14 | Commitments kept = cumulative up to the as-of date. Rows where kept > made (S0092) are excluded from the ratio and listed | A row that cannot be true must not move a percentage (Q3) |
 | 15 | The role switch is a demo device, not authentication. The server checks role and subject on every call | The brief asks for a role switch, not a login; the limit is stated in the README (R9.4) |
-| 16 | Should-haves chosen: AI-drafted GAS levels and the pre-session brief (the brief uses no AI) | The brief says pick one or two; these two show AI used with limits, and data used without AI |
+| 16 | Should-haves chosen: pre-session brief (built, no AI); AI-drafted GAS levels (not built) | The brief says pick one or two; these two show AI used with limits, and data used without AI |
 | 17 | Python 3.11 or later is supported. Package version ranges are loose on purpose | The machine that runs this is unknown; tight pins cause install failures |
-| 18 | Trend of a goal = latest valid rating minus the previous valid rating; "n/a" with fewer than 2 valid ratings. The baseline is not used | Rule given by the owner (D11) |
+| 18 | Trend of a goal = latest valid rating minus the previous valid rating; "n/a" with fewer than 2 valid ratings. The baseline is not used | Rule given by the author (D11) |
 | 19 | Share at or above 0 compares the integer sum of latest ratings, not a rounded mean | Avoids rounding errors at the boundary (R6.2) |
-| 20 | Config reads `os.environ` only. There is no `.env` parser. `.env.example` is a template of variable names to export | No extra package, no hidden file reading (owner decision, Phase 3) |
-| 21 | Trend with fewer than 2 valid ratings is "n/a", even when a baseline exists | Owner decision, Phase 3 (D11, Q15 closed) |
+| 20 | Config reads `os.environ` only. There is no `.env` parser. `.env.example` is a template of variable names to export | No extra package, no hidden file reading (author decision, Phase 3) |
 | 22 | A flag rule returns `FlagHit(reason, facts)` or None; the registry adds code, level, subject and visibility | Keeps a new flag to one function with no repeated boilerplate |
 | 23 | Missing or unrecognised role, or blank subject: 401. Unknown subject, forbidden resource or out-of-scope coachee: 403 with `{"detail":"forbidden"}`. Only the partner gets 404 for something that does not exist. No error echoes the request | Callers learn nothing about what exists; the spec only named missing headers (401) and unknown subjects (403), so unrecognised role is my reading |
 | 24 | The partner's Data Checks omit the escalation-related issues (A12 flag normalised, A13 note text, X5 unrecognised flag) | Those records would reveal that a coachee is escalated, which the partner must not learn (Q5). Spec R4.3 and design section 4 updated |
@@ -36,7 +35,7 @@ As-of date for every calculation: 2026-12-10. Tool A only. Spec references (D, Q
 | 30 | The page opens as the White Spaces partner | The partner is the least-privileged role that still shows everything useful; it never shows escalation |
 | 31 | A strict Content-Security-Policy on `/` and `/static` (`default-src 'none'`, own scripts, styles, connections only); no inline styles or scripts | Text from the data could never run as code, and nothing can load from outside |
 | 32 | The UI reads data only as text nodes (`createTextNode`), never `innerHTML`; a test bans the unsafe calls | Goal statements and notes come from data files |
-| 33 | Visual direction: a Gulf hydrographic chart (depth bands for the five levels). Chosen by the design skill's roll (degraded, no challengers), not by a decision page, because this CLI session cannot hold one | Recorded in `PRODUCT.md`, `.impeccable/surfaces/` and `DESIGN.md`. Say if you want a different world |
+| 33 | Visual direction: a Gulf hydrographic chart (depth bands for the five levels). Chosen by the design skill's roll (degraded, no challengers), not by a decision page, because this CLI session cannot hold one | Recorded in `PRODUCT.md`, `.impeccable/surfaces/` and `DESIGN.md` |
 | 34 | The browser test drives real Chrome over the DevTools protocol with Node's built-in WebSocket (`tools/ui_check.mjs`) and is skipped when Node or Chrome is absent | No extra packages, and the page is actually clicked through for each role |
 | 35 | In a caseload table a row with no flags says "No flags", never "None" | "None" reads like a missing value; a test fails if the literal appears as a flag cell |
 | 36 | The pre-session brief is computed from existing rule outputs plus fixed sentence templates, is open to the assigned coach only, and never contains private note text. It does include the wellbeing line when the coachee has the escalation flag | The brief is the coach's own view, where the alert is already shown; the note text stays on the notes screen only |

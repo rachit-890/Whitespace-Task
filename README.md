@@ -2,6 +2,8 @@
 
 Status: the data loader, validation, the scoring rules, the JSON API with server-side role enforcement, the web page and the pre-session brief are built and tested. **AI drafting is not built.** The tool runs fully without AI. Anything marked **Not verified** or **Not built** below has not been done.
 
+Quick look (5 minutes): open the partner overview, then Data Checks; switch to Coach C04 (wellbeing alert on CE17, over-caseload flag, pre-session brief); switch to Sponsor (no notes, no alert).
+
 ## 1. What it is
 
 A small web tool for White Spaces that turns each manager's coaching goals into a pathway (five written levels, baseline, latest rating, trend) that the coachee, coach, sponsor and White Spaces partner can see, without exposing private coach notes. It scores progress with Goal Attainment Scaling (GAS) as of 2026-12-10 and lists every bad row it found in the data.
@@ -16,10 +18,12 @@ python3 -m venv .venv
 .venv/bin/uvicorn app.main:app
 ```
 
+If port 8000 is busy: `.venv/bin/uvicorn app.main:app --port 8001` and open http://localhost:8001.
+
 Then open **http://localhost:8000**. The app is the page at `/`; the JSON API is under `/api` (for example `curl http://localhost:8000/api/meta`). The page opens as the White Spaces partner. Use **View as** on the left to switch role, and the second select (filled from `/api/subjects`) to choose who. No internet is needed after the install. The interactive `/docs` page is off because it loads files from a CDN.
 
-**Verified:** in a fresh copy of this folder (no `.venv`, no caches), all three commands work and the full test suite passes on Python 3.11.17, 3.12.16 and 3.15.2 (Linux).
-**Not verified:** Windows and macOS (the `.venv/bin/...` paths differ on Windows), Python 3.13 and 3.14 (not installed here), and a `git clone` (this folder is not a git repository, so the check used a copy).
+**Verified:** from a real `git clone`, the three commands work and all 225 tests pass (Linux, Python 3.15). In an earlier copy the suite also passed on Python 3.11 and 3.12.
+**Not verified:** Windows and macOS (the `.venv/bin/...` paths differ on Windows), Python 3.13 and 3.14.
 
 Settings come from environment variables only (`AS_OF`, `DATA_DIR`, `AI_ENABLED`, `AI_API_KEY`). There is no `.env` reader: export them in your shell. `.env.example` lists the names. The defaults are the ones to use.
 
@@ -100,6 +104,5 @@ Planned, **not built** (the constraints the future AI module must meet): off by 
 - Data is held in memory and rebuilt at each start.
 - 21 of 21 coachees are at or above 0 on this data, so the share cannot separate stronger from weaker coaching.
 - Consent for AI use has no field in the data (relevant once AI drafting exists).
-- Tested on Linux with Python 3.11, 3.12 and 3.15 only (section 2).
+- Tested on Linux only (Python 3.15 from a clean git clone; 3.11 and 3.12 in an earlier copy).
 - Starlette warns that `httpx` with its test client is deprecated and suggests `httpx2`; `requirements.txt` still names `httpx`.
-- The coach page repeats some figures (GAS, commitments, flags) both in the brief and in their own sections. This is deliberate for now; say if you want the duplicates removed.
