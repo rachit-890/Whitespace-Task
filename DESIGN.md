@@ -60,7 +60,7 @@ typography:
     lineHeight: 1.2
   chip:
     fontFamily: "ui-sans-serif, system-ui, sans-serif"
-    fontSize: "0.75rem"
+    fontSize: "0.8125rem"
     fontWeight: 700
     lineHeight: 1.2
   chart-label:
@@ -177,11 +177,12 @@ A committed blue ramp on a pale blue-grey ground, an ochre for attention, a sing
 ### Hierarchy
 - **Display** (650, 1.75rem, 1.2): the page title only (one per page).
 - **Headline** (650, 1.25rem, 1.2): section headings.
-- **Title** (600, 1.0625rem, 1.2): goal statements.
+- **Title** (600, 1.0625rem, 1.2): goal statements, and the quieter section headings (`section.minor`) on pages with a lead section.
+- **Gloss** (400, body size, ink-2): one plain sentence under a title that says what GAS means. Copy only.
 - **Body** (400, 0.9375rem, 1.5): everything else; paragraphs capped at 70ch.
 - **Label** (600, 0.8125rem): badges, table headers' secondary text, chart axis, captions.
 - **Sounding** (700, 1.125rem): the level numerals (+2 to −2) on the depth bands.
-- **Chip** (700, 0.75rem): the "Baseline" and "Latest" markers on a band.
+- **Chip** (700, 0.8125rem): the "Baseline" and "Latest" markers on a band.
 - **Chart label** (600, 13px; baseline label 12px): text inside the rating-history chart, drawn in chart units. On a phone these rise to 17px and 16px so they stay near 11px after the chart scales down.
 - **Display, phone** (650, 1.5rem): the page title below 56rem.
 
@@ -190,7 +191,7 @@ A committed blue ramp on a pale blue-grey ground, an ochre for attention, a sing
 
 ## Layout
 
-A fixed 17rem navy rail on the left (sticky, full height) and a fluid main column up to 84rem. Pages are a single column of sections separated by 2rem; within a goal card the written levels and the rating history sit side by side on wide screens and stack under 56rem. At 56rem and below the rail becomes a top block and the section links scroll horizontally. Below 30rem the chart labels are enlarged so they stay near 11px. Tables sit in a keyboard-focusable scroll region so nothing is clipped on a phone. All spacing and positioning use CSS logical properties so a right-to-left layout can be added without rewriting.
+A fixed 17rem navy rail on the left (sticky, full height) and a fluid main column up to 84rem. Pages are a single column of sections separated by 2rem; within a goal card the written levels and the rating history sit side by side on wide screens and stack under 56rem. At 56rem and below the rail becomes a top block and the section links scroll horizontally. Below 30rem the chart labels are enlarged so they stay near 11px. Each page has one lead section at headline size (partner "Needs attention"); the others are demoted to title size and ink-2. On the coach's coachee page the pre-session brief carries GAS, commitments and flags once (topic and text in two columns, source line under the text), so those standalone sections only appear if the brief is unavailable. The wellbeing alert reads in order: heading, who and the exact alert text, then a quiet note. Table links have a minimum 24px tap height. Tables sit in a keyboard-focusable scroll region so nothing is clipped on a phone. All spacing and positioning use CSS logical properties so a right-to-left layout can be added without rewriting.
 
 ## Elevation & Depth
 

@@ -34,6 +34,7 @@ function paintSubjects() {
   select.value = state.subject;
   select.title = select.selectedOptions.length ? select.selectedOptions[0].textContent : "";
   select.disabled = list.length < 2;
+  $("subject-hint").textContent = list.length < 2 ? "Only one choice for this role." : "";
   $("subject-label").textContent = { coachee: "Which coachee", coach: "Which coach", sponsor: "Which sponsor", partner: "Who" }[state.role];
 }
 

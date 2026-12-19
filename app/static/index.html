@@ -19,7 +19,7 @@
       </div>
 
       <form class="identity" id="identity" aria-labelledby="identity-title" autocomplete="off">
-        <h2 id="identity-title" class="rail-title">View as</h2>
+        <p id="identity-title" class="rail-title">View as</p>
         <div class="field">
           <label for="role">Role</label>
           <select id="role" name="role">
@@ -31,8 +31,9 @@
         </div>
         <div class="field">
           <label for="subject" id="subject-label">Who</label>
-          <select id="subject" name="subject"></select>
+          <select id="subject" name="subject" aria-describedby="subject-hint"></select>
         </div>
+        <p id="subject-hint" class="rail-hint"></p>
         <p class="rail-note">Demo role switch. It is not a login: the server still checks the role and who on every request.</p>
       </form>
 
